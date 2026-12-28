@@ -55,7 +55,7 @@ jobs:
           - os: ubuntu-22.04
             python: "3.9"
             label: minimum dependencies
-            deps: "pandas==2.0.3 pyarrow==14.0.2 duckdb==0.9.2 numpy<2"
+            deps: 'pandas==2.0.3 pyarrow==14.0.2 duckdb==0.9.2 "numpy<2"'
             lint: false
           # Newest Python with the latest dependencies (also runs the linter)
           - os: ubuntu-latest
