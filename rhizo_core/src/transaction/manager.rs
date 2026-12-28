@@ -412,7 +412,7 @@ impl TransactionManager {
         let active = self.active_transactions.read()
             .map_err(|_| TransactionError::LockError("active_transactions".to_string()))?;
 
-        for (_, other_tx) in active.iter() {
+        for other_tx in active.values() {
             if other_tx.tx_id == tx.tx_id {
                 continue;
             }
