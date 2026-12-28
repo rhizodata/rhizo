@@ -29,6 +29,7 @@ from typing import TYPE_CHECKING, Dict, List, Optional, Set, Tuple
 
 import duckdb
 import pyarrow as pa
+from ._compat import duckdb_arrow_table
 
 if TYPE_CHECKING:
     from _rhizo import (
@@ -347,20 +348,20 @@ class DiffEngine:
             join_cond = " AND ".join(f'a."{c}" = b."{c}"' for c in key_columns)
 
             # Added: rows in B not in A
-            added = conn.execute(f"""
+            added = duckdb_arrow_table(conn.execute(f"""
                 SELECT b.* FROM __diff_b b
                 WHERE NOT EXISTS (
                     SELECT 1 FROM __diff_a a WHERE {join_cond}
                 )
-            """).fetch_arrow_table()
+            """))
 
             # Removed: rows in A not in B
-            removed = conn.execute(f"""
+            removed = duckdb_arrow_table(conn.execute(f"""
                 SELECT a.* FROM __diff_a a
                 WHERE NOT EXISTS (
                     SELECT 1 FROM __diff_b b WHERE {join_cond}
                 )
-            """).fetch_arrow_table()
+            """))
 
             # Modified: same key, different non-key values
             non_key_cols = [c for c in table_a.column_names if c not in key_columns]
@@ -388,12 +389,12 @@ class DiffEngine:
                 select_parts.append(f'b."{c}" AS "__new_{c}"')
             select_clause = ", ".join(select_parts)
 
-            modified = conn.execute(f"""
+            modified = duckdb_arrow_table(conn.execute(f"""
                 SELECT {select_clause}
                 FROM __diff_a a
                 INNER JOIN __diff_b b ON {join_cond}
                 WHERE {where_changed}
-            """).fetch_arrow_table()
+            """))
 
             unchanged_count = table_a.num_rows - removed.num_rows - modified.num_rows
 

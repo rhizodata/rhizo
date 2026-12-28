@@ -35,6 +35,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Optional, Dict, List, Any, Union
 
 import pyarrow as pa
+from ._compat import duckdb_arrow_table
 
 from rhizo.exceptions import validate_table_name
 
@@ -169,7 +170,7 @@ class TransactionContext:
             else:
                 result = self._engine._conn.execute(sql)
 
-            arrow_table = result.fetch_arrow_table()
+            arrow_table = duckdb_arrow_table(result)
 
         # Import QueryResult to avoid circular import issues
         from .engine import QueryResult
