@@ -50,8 +50,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Oldest supported Python with the oldest supported dependencies
-          - os: ubuntu-latest
+          # Oldest supported Python with the oldest supported dependencies.
+          # Pinned to ubuntu-22.04: newer images no longer provide Python 3.9.
+          - os: ubuntu-22.04
             python: "3.9"
             label: minimum dependencies
             deps: "pandas==2.0.3 pyarrow==14.0.2 duckdb==0.9.2 numpy<2"
