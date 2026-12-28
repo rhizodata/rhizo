@@ -1,6 +1,6 @@
 [package]
 name = "rhizo_core"
-version = "0.6.2"
+version = "0.6.3"
 edition = "2021"
 
 [dependencies]
@@ -8,7 +8,6 @@ blake3 = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
-parking_lot = { workspace = true }
 bytes = { workspace = true }
 uuid = { workspace = true }
 rayon = { workspace = true }

@@ -29,7 +29,7 @@ from typing import TYPE_CHECKING, Dict, List, Optional, Set, Tuple
 
 import duckdb
 import pyarrow as pa
-from ._compat import duckdb_arrow_table
+from ._compat import duckdb_query_arrow
 
 if TYPE_CHECKING:
     from _rhizo import (
@@ -348,20 +348,20 @@ class DiffEngine:
             join_cond = " AND ".join(f'a."{c}" = b."{c}"' for c in key_columns)
 
             # Added: rows in B not in A
-            added = duckdb_arrow_table(conn.execute(f"""
+            added = duckdb_query_arrow(conn, f"""
                 SELECT b.* FROM __diff_b b
                 WHERE NOT EXISTS (
                     SELECT 1 FROM __diff_a a WHERE {join_cond}
                 )
-            """))
+            """)
 
             # Removed: rows in A not in B
-            removed = duckdb_arrow_table(conn.execute(f"""
+            removed = duckdb_query_arrow(conn, f"""
                 SELECT a.* FROM __diff_a a
                 WHERE NOT EXISTS (
                     SELECT 1 FROM __diff_b b WHERE {join_cond}
                 )
-            """))
+            """)
 
             # Modified: same key, different non-key values
             non_key_cols = [c for c in table_a.column_names if c not in key_columns]
@@ -389,12 +389,12 @@ class DiffEngine:
                 select_parts.append(f'b."{c}" AS "__new_{c}"')
             select_clause = ", ".join(select_parts)
 
-            modified = duckdb_arrow_table(conn.execute(f"""
+            modified = duckdb_query_arrow(conn, f"""
                 SELECT {select_clause}
                 FROM __diff_a a
                 INNER JOIN __diff_b b ON {join_cond}
                 WHERE {where_changed}
-            """))
+            """)
 
             unchanged_count = table_a.num_rows - removed.num_rows - modified.num_rows
 

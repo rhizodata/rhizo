@@ -22,7 +22,7 @@ python -m venv .venv
 source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 
 # Install development dependencies
-pip install maturin pytest pandas pyarrow duckdb ruff
+pip install maturin pytest pandas pyarrow duckdb ruff datafusion
 
 # Build the Rust extension
 cd rhizo_python && maturin develop --release && cd ..
@@ -32,8 +32,10 @@ pip install -e python/
 
 # Verify everything works
 cargo test --all
-pytest tests/ -v
+pytest tests/ python/tests/ -v
 ```
+
+For cutting a release, see [RELEASING.md](RELEASING.md).
 
 ## Development Workflow
 

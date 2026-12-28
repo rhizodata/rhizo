@@ -3,7 +3,7 @@ name: Publish to PyPI
 on:
   release:
     types: [published]
-  # Dry run: build wheels (no upload) when packaging files change, or on demand
+  # Dry run: build and test wheels (no upload) when packaging files change, or on demand
   pull_request:
     paths:
       - ".github/workflows/publish.yml"
@@ -15,14 +15,34 @@ env:
   PYTHON_VERSION: "3.12"
 
 jobs:
-  # Build and publish rhizo-core (Rust bindings)
-  publish-core:
-    name: Publish rhizo-core
+  # Build rhizo-core (Rust bindings).
+  # The extension targets Python's stable ABI (abi3-py39), so each platform
+  # needs exactly one wheel, which works on every CPython >= 3.9.
+  build-wheels:
+    name: Build rhizo-core (${{ matrix.name }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-15]
+        include:
+          - name: Linux x86_64
+            os: ubuntu-latest
+            target: x86_64
+          - name: Linux aarch64
+            os: ubuntu-24.04-arm
+            target: aarch64
+          - name: Windows x86_64
+            os: windows-latest
+            target: ""
+          - name: macOS arm64
+            os: macos-15
+            target: ""
+          - name: macOS x86_64
+            os: macos-15-intel
+            target: ""
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
 
@@ -31,24 +51,55 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
-      - name: Build wheels
+      - name: Build wheel
         uses: PyO3/maturin-action@v1
         with:
-          target: ${{ matrix.os == 'ubuntu-latest' && 'x86_64' || '' }}
-          args: --release --out dist --find-interpreter
+          target: ${{ matrix.target }}
+          args: --release --out dist
           working-directory: rhizo_python
           manylinux: auto
 
-      - name: Upload wheels
+      # Install the wheel exactly as a user would and run the test suite against it
+      - name: Test the built wheel
+        env:
+          SETUPTOOLS_SCM_PRETEND_VERSION: "0.0.0"
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest pandas pyarrow duckdb datafusion
+          pip install --no-deps rhizo_python/dist/*.whl
+          pip install --no-deps ./python
+          python -m pytest tests/ python/tests/ -q
+
+      - name: Upload wheel
         uses: actions/upload-artifact@v4
         with:
           name: wheels-${{ matrix.os }}
           path: rhizo_python/dist
 
-  # Publish all wheels to PyPI
+  # Source distribution, so platforms without a wheel can still build from source
+  build-sdist:
+    name: Build rhizo-core (sdist)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build sdist
+        uses: PyO3/maturin-action@v1
+        with:
+          command: sdist
+          args: --out dist
+          working-directory: rhizo_python
+
+      - name: Upload sdist
+        uses: actions/upload-artifact@v4
+        with:
+          name: wheels-sdist
+          path: rhizo_python/dist
+
+  # Publish all wheels and the sdist to PyPI
   publish-core-pypi:
     name: Publish rhizo-core to PyPI
-    needs: publish-core
+    needs: [build-wheels, build-sdist]
     if: github.event_name == 'release'
     runs-on: ubuntu-latest
     environment: pypi

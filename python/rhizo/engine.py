@@ -22,7 +22,7 @@ from typing import TYPE_CHECKING, Optional, Dict, List, Any, Union, Generator
 import duckdb
 import pyarrow as pa
 
-from ._compat import duckdb_arrow_table
+from ._compat import duckdb_query_arrow
 from .reader import TableReader
 from .writer import TableWriter, WriteResult
 from .olap_engine import OLAPEngine, is_datafusion_available
@@ -269,16 +269,14 @@ class QueryEngine:
             # Execute with retry: if regex missed a table, DuckDB's error tells us
             # which table is missing so we can register it and retry once.
             try:
-                result = self._conn.execute(sql, params or [])
+                arrow_table = duckdb_query_arrow(self._conn, sql, params)
             except Exception as e:
                 missing = self._extract_missing_table(e)
                 if missing:
                     self._ensure_registered(missing, versions.get(missing), branch)
-                    result = self._conn.execute(sql, params or [])
+                    arrow_table = duckdb_query_arrow(self._conn, sql, params)
                 else:
                     raise
-
-            arrow_table = duckdb_arrow_table(result)
 
         return QueryResult(
             arrow_table=arrow_table,
@@ -1132,22 +1130,22 @@ class QueryEngine:
                     join_conditions = " AND ".join(f'a."{c}" = b."{c}"' for c in key_columns)
 
                     # Find added rows (in B but not in A)
-                    added = duckdb_arrow_table(self._conn.execute(f"""
+                    added = duckdb_query_arrow(self._conn, f"""
                         SELECT * FROM __diff_b b
                         WHERE NOT EXISTS (
                             SELECT 1 FROM __diff_a a
                             WHERE {join_conditions}
                         )
-                    """))
+                    """)
 
                     # Find removed rows (in A but not in B)
-                    removed = duckdb_arrow_table(self._conn.execute(f"""
+                    removed = duckdb_query_arrow(self._conn, f"""
                         SELECT * FROM __diff_a a
                         WHERE NOT EXISTS (
                             SELECT 1 FROM __diff_b b
                             WHERE {join_conditions}
                         )
-                    """))
+                    """)
 
                     result["rows_added"] = added.num_rows
                     result["rows_removed"] = removed.num_rows
