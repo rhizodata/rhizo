@@ -1098,7 +1098,7 @@ checksum = "7a2d987857b319362043e95f5353c0535c1f58eec5336fdfcf626430af7def58"
 
 [[package]]
 name = "rhizo_core"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "arrow",
  "blake3",
@@ -1121,7 +1121,7 @@ dependencies = [
 
 [[package]]
 name = "rhizo_python"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "arrow",
  "arrow-pyarrow",

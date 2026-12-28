@@ -3,6 +3,13 @@ name: Publish to PyPI
 on:
   release:
     types: [published]
+  # Dry run: build wheels (no upload) when packaging files change, or on demand
+  pull_request:
+    paths:
+      - ".github/workflows/publish.yml"
+      - "rhizo_python/**"
+      - "python/pyproject.toml"
+  workflow_dispatch:
 
 env:
   PYTHON_VERSION: "3.12"
@@ -13,8 +20,9 @@ jobs:
     name: Publish rhizo-core
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest, macos-15]
     steps:
       - uses: actions/checkout@v4
 
@@ -41,6 +49,7 @@ jobs:
   publish-core-pypi:
     name: Publish rhizo-core to PyPI
     needs: publish-core
+    if: github.event_name == 'release'
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
@@ -62,6 +71,7 @@ jobs:
   publish-python:
     name: Publish rhizo
     needs: publish-core-pypi  # Wait for core to be available
+    if: github.event_name == 'release'
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
