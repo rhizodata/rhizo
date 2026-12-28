@@ -14,6 +14,8 @@ Environment Variables:
     RHIZO_LOG_LEVEL: Set logging level (default: WARNING)
 """
 
+from __future__ import annotations
+
 import argparse
 import sys
 from pathlib import Path

@@ -5,6 +5,28 @@ All notable changes to Rhizo will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.3] - 2026-12-27
+
+### Added
+
+- **Wheels for every supported Python on every platform**: `rhizo-core` is now built against Python's stable ABI (`abi3-py39`), so one wheel per platform serves CPython 3.9 and newer. Previously Windows and macOS wheels started at Python 3.11.
+- **New platforms**: Linux aarch64 and macOS x86_64 (Intel) wheels, plus a source distribution for everything else.
+- **`RELEASING.md`**: the release process, step by step.
+- **Dependabot**: monthly update checks for Cargo, pip and GitHub Actions.
+
+### Fixed
+
+- **Python 3.9**: the `rhizo` command-line tool crashed on import under Python 3.9 (`X | None` annotation evaluated at runtime).
+- **DuckDB 2.x**: queries no longer emit DuckDB's "Arrow output on a DB-API result makes an extra copy" warning; DuckDB 2.x now uses its relation API, which also avoids the extra copy.
+
+### Changed
+
+- **CI** now runs the Python tests on Linux, Windows and macOS, on Python 3.9 with the minimum supported dependency versions and on Python 3.14 with the latest, and includes `python/tests/`.
+- **Scheduled CI** moved to its own workflow so GitHub's inactivity auto-disable can no longer switch off pull-request checks.
+- **Publish workflow** tests each built wheel before upload.
+- Removed the unused `parking_lot` dependency from `rhizo_core`.
+- Tested dependency range: DuckDB 0.9.2 through 2.0.1, PyArrow 14 through 27.
+
 ## [0.6.2] - 2026-12-27
 
 First published release containing the 0.6.1 fixes (0.6.1 was tagged but its wheels never reached PyPI).

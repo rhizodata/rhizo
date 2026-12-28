@@ -162,6 +162,8 @@ With the new **DataFusion-powered OLAP engine**, Rhizo delivers industry-leading
 pip install rhizo
 ```
 
+Requires Python 3.9 or newer. Prebuilt wheels are published for Linux (x86_64, aarch64), Windows (x86_64) and macOS (Apple Silicon and Intel); other platforms build from source and need a Rust toolchain.
+
 ### Basic Usage
 
 ```python
