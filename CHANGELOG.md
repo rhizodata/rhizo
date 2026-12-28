@@ -5,6 +5,15 @@ All notable changes to Rhizo will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.1] - 2026-12-27
+
+### Fixed
+
+- **DuckDB 2.x compatibility**: DuckDB 2.x renamed `fetch_arrow_table()` to `to_arrow_table()`, which broke diffs, transactions, and DuckDB-backed queries. Added `rhizo._compat.duckdb_arrow_table()`, which works on both DuckDB 1.x and 2.x.
+- **Linux installs**: the Linux `rhizo-core` wheel was built only for Python 3.8, so `pip install rhizo` failed on Linux for every supported Python. The publish workflow now builds wheels for all supported interpreters.
+- **Clippy**: resolved a `for_kv_map` lint in the transaction manager raised by newer stable toolchains.
+- **Tests**: renamed `python/tests/test_database.py` to `test_database_api.py` so both test folders can run in one pytest session.
+
 ## [0.6.0] - 2026-02-22
 
 ### Added
