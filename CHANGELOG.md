@@ -5,6 +5,18 @@ All notable changes to Rhizo will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.2] - 2026-12-27
+
+First published release containing the 0.6.1 fixes (0.6.1 was tagged but its wheels never reached PyPI).
+
+### Fixed
+
+- **Wheel builds**: `--find-interpreter` picked up CPython 3.15 on CI runners, which PyO3 0.26 cannot build for. `rhizo-core` now declares `requires-python = ">=3.9,<3.15"` so only supported interpreters are built.
+
+### Changed
+
+- **Publish workflow**: wheels are now built as a dry run (no upload) on pull requests that touch packaging files and on manual dispatch, so build problems surface before a release. One failing platform no longer cancels the others.
+
 ## [0.6.1] - 2026-12-27
 
 ### Fixed
