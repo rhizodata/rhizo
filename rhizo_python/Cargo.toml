@@ -15,5 +15,5 @@ serde_json = "1.0"
 
 # Phase 4: Native Arrow/Parquet with zero-copy FFI
 # Use arrow-pyarrow for zero-copy Python interop
-arrow = "57"
+arrow = "60"
 arrow-pyarrow = "57"

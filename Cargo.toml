@@ -6,7 +6,7 @@ resolver = "2"
 blake3 = { version = "1.5", features = ["rayon"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
-thiserror = "1.0"
+thiserror = "2.0"
 bytes = "1.5"
 uuid = { version = "1.0", features = ["v4"] }
 tempfile = "3.10"
@@ -14,8 +14,8 @@ rayon = "1.10"
 memmap2 = "0.9"
 
 # Phase 4: Native Arrow/Parquet
-arrow = { version = "57", default-features = false, features = ["ipc"] }
-parquet = { version = "57", default-features = false, features = ["arrow", "zstd", "snap", "lz4"] }
+arrow = { version = "60", default-features = false, features = ["ipc"] }
+parquet = { version = "60", default-features = false, features = ["arrow", "zstd", "snap", "lz4"] }
 tracing = "0.1"
 fs2 = "0.4"
 
