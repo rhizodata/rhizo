@@ -22,6 +22,7 @@ from typing import TYPE_CHECKING, Optional, Dict, List, Any, Union, Generator
 import duckdb
 import pyarrow as pa
 
+from ._compat import duckdb_arrow_table
 from .reader import TableReader
 from .writer import TableWriter, WriteResult
 from .olap_engine import OLAPEngine, is_datafusion_available
@@ -277,7 +278,7 @@ class QueryEngine:
                 else:
                     raise
 
-            arrow_table = result.fetch_arrow_table()
+            arrow_table = duckdb_arrow_table(result)
 
         return QueryResult(
             arrow_table=arrow_table,
@@ -1131,22 +1132,22 @@ class QueryEngine:
                     join_conditions = " AND ".join(f'a."{c}" = b."{c}"' for c in key_columns)
 
                     # Find added rows (in B but not in A)
-                    added = self._conn.execute(f"""
+                    added = duckdb_arrow_table(self._conn.execute(f"""
                         SELECT * FROM __diff_b b
                         WHERE NOT EXISTS (
                             SELECT 1 FROM __diff_a a
                             WHERE {join_conditions}
                         )
-                    """).fetch_arrow_table()
+                    """))
 
                     # Find removed rows (in A but not in B)
-                    removed = self._conn.execute(f"""
+                    removed = duckdb_arrow_table(self._conn.execute(f"""
                         SELECT * FROM __diff_a a
                         WHERE NOT EXISTS (
                             SELECT 1 FROM __diff_b b
                             WHERE {join_conditions}
                         )
-                    """).fetch_arrow_table()
+                    """))
 
                     result["rows_added"] = added.num_rows
                     result["rows_removed"] = removed.num_rows
